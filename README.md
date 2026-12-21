@@ -32,7 +32,7 @@ dotnet publish src/LetterheadStudio -c Release -o publish
 
 The end-to-end tests use FlaUI (Windows UI Automation) to add a letterhead, fill in letters, save and open drafts,
 and save PDFs, then check the PDFs and the live preview. They use `%LETTERHEAD_PDF%`, or `Wesmag letterhead.pdf` in your
-Downloads folder. They never touch your real letterheads: each run gets its own data folder through `LETTERHEADSTUDIO_DATA`.
+Downloads folder. Set `LETTERHEADSTUDIO_EXE` to test a published exe instead of the latest build. They never touch your real letterheads: each run gets its own data folder through `LETTERHEADSTUDIO_DATA`.
 
 ## Licences
 

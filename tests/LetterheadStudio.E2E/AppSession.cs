@@ -31,8 +31,12 @@ public sealed class AppSession : IDisposable
         Window = _app.GetMainWindow(_automation, Timeout) ?? throw new InvalidOperationException("The app window did not open.");
     }
 
+    /// <summary>The exe in LETTERHEADSTUDIO_EXE (e.g. the published single file), else the latest build of the app.</summary>
     public static string FindAppExe()
     {
+        if (Environment.GetEnvironmentVariable("LETTERHEADSTUDIO_EXE") is { Length: > 0 } exe)
+            return File.Exists(exe) ? exe : throw new FileNotFoundException("LETTERHEADSTUDIO_EXE does not exist.", exe);
+
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder != null && !File.Exists(Path.Combine(folder.FullName, "LetterheadStudio.slnx")))
             folder = folder.Parent;
