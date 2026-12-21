@@ -28,7 +28,7 @@ public partial class MainViewModel : ObservableObject
         System.Windows.Media.Fonts.SystemFontFamilies.Select(f => f.Source).Order().ToList();
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveTemplateCommand), nameof(SavePdfCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveTemplateCommand), nameof(SavePdfCommand), nameof(DetectMarginsCommand))]
     [NotifyPropertyChangedFor(nameof(HasTemplate))]
     private LetterheadTemplate? _selectedTemplate;
 
@@ -107,26 +107,61 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AddTemplate()
+    private async Task AddTemplate()
     {
         var dialog = new OpenFileDialog { Title = "Choose a letterhead", Filter = TemplateStore.OpenFileFilter };
         if (dialog.ShowDialog() != true)
             return;
 
+        LetterheadTemplate template;
         try
         {
-            var template = _store.Import(dialog.FileName);
-            template.PropertyChanged += OnTemplateChanged;
-            Templates.Add(template);
-            SaveTemplates();
-            SelectedTemplate = template;
-            Status = $"Added \"{template.Name}\". Set the margins so the text stays clear of the header and footer.";
+            template = _store.Import(dialog.FileName);
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Could not add letterhead", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // Fit the margins to the artwork before the first preview, so text never starts on top of the header.
+        var detected = await DetectMarginsAsync(template);
+
+        template.PropertyChanged += OnTemplateChanged;
+        Templates.Add(template);
+        SaveTemplates();
+        SelectedTemplate = template;
+        Status = $"Added \"{template.Name}\". " + MarginMessage(detected);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasTemplate))]
+    private async Task DetectMargins()
+    {
+        var detected = await DetectMarginsAsync(SelectedTemplate!);
+        Status = MarginMessage(detected);
+    }
+
+    private async Task<DetectedMargins?> DetectMarginsAsync(LetterheadTemplate template)
+    {
+        try
+        {
+            var detected = await LetterheadAnalyzer.DetectAsync(_store.GetFilePath(template));
+            if (detected != null)
+            {
+                template.TopMarginMm = detected.TopMm;
+                template.BottomMarginMm = detected.BottomMm;
+            }
+            return detected;
+        }
+        catch (Exception)
+        {
+            return null; // detection is a convenience; the user can still set margins by hand
         }
     }
+
+    private static string MarginMessage(DetectedMargins? detected) => detected == null
+        ? "Could not find the header and footer; set the margins so the text stays clear of them."
+        : $"Margins fitted to the letterhead: top {detected.TopMm:0} mm, bottom {detected.BottomMm:0} mm. Adjust them if needed.";
 
     [RelayCommand(CanExecute = nameof(HasTemplate))]
     private void RemoveTemplate()

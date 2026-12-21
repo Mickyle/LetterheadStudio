@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Local publish output
 publish/
+
+# The *.e2e rule above is for VS test results; keep the end-to-end test project.
+!tests/LetterheadStudio.E2E/

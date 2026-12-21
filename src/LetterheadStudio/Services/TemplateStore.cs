@@ -14,8 +14,14 @@ public sealed class TemplateStore
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg"];
 
+    /// <summary>
+    /// %LocalAppData%\LetterheadStudio, or the folder in the LETTERHEADSTUDIO_DATA environment variable
+    /// (used by the end-to-end tests so they never touch real data).
+    /// </summary>
     public static string AppDataRoot { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LetterheadStudio");
+        Environment.GetEnvironmentVariable("LETTERHEADSTUDIO_DATA") is { Length: > 0 } custom
+            ? custom
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LetterheadStudio");
 
     private readonly string _filesFolder = Path.Combine(AppDataRoot, "templates");
     private readonly string _indexPath = Path.Combine(AppDataRoot, "templates.json");

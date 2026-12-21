@@ -3,6 +3,7 @@
     <Project Path="src/LetterheadStudio/LetterheadStudio.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/LetterheadStudio.E2E/LetterheadStudio.E2E.csproj" />
     <Project Path="tests/LetterheadStudio.Tests/LetterheadStudio.Tests.csproj" />
   </Folder>
 </Solution>

@@ -20,7 +20,8 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test
-        run: dotnet test -c Release
+        # The E2E tests (tests/LetterheadStudio.E2E) drive the real UI and need a desktop and the letterhead file; run them locally.
+        run: dotnet test tests/LetterheadStudio.Tests -c Release
 
       - name: Publish single-file exe
         run: dotnet publish src/LetterheadStudio -c Release -o publish
